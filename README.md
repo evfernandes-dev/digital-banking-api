@@ -19,6 +19,7 @@ Permite criar contas, listar contas, consultar uma conta, depositar e sacar.
 - Java 25
 - Spring Boot 4 (Web MVC, Data JPA e Validation)
 - MySQL 8
+- Docker e Docker Compose
 - HTML, CSS e JavaScript puro
 - JUnit 5, Mockito e MockMvc
 
