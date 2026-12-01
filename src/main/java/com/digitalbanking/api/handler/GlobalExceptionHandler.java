@@ -11,7 +11,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Converte erros de negócio no status definido por eles.
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErroResponse> tratarErroDeNegocio(ResponseStatusException ex) {
         String mensagem = ex.getReason() != null ? ex.getReason() : "Não foi possível concluir a operação.";
@@ -19,7 +18,6 @@ public class GlobalExceptionHandler {
                 .body(new ErroResponse(ex.getStatusCode().value(), mensagem));
     }
 
-    // Converte erros de validação em 400.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErroResponse> tratarValidacao(MethodArgumentNotValidException ex) {
         var erro = ex.getBindingResult().getFieldError();
