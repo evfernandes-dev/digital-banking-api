@@ -11,7 +11,6 @@ import org.springframework.data.repository.query.Param;
 // Repositório JPA da entidade Conta.
 public interface ContaRepository extends JpaRepository<Conta, Long> {
 
-    // Busca a conta aplicando lock pessimista de escrita.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Conta c where c.id = :id")
     Optional<Conta> findByIdComBloqueio(@Param("id") Long id);
