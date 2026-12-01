@@ -130,6 +130,8 @@ Erro de negócio:
 
 ## Estrutura do projeto
 
+Na raiz ficam o `pom.xml` e os arquivos do Docker: `Dockerfile`, `docker-compose.yml` e `.env.example`.
+
 ```text
 src/main/java/com/digitalbanking/api/
 ├── controller/ContaController.java
