@@ -27,7 +27,6 @@ public class ContaController {
         this.contaService = contaService;
     }
 
-    // Cria uma conta e responde 201 Created.
     @PostMapping
     public ResponseEntity<ContaResponse> criar(@Valid @RequestBody ContaRequest request) {
         ContaResponse response = contaService.criar(request);
@@ -38,25 +37,21 @@ public class ContaController {
         return ResponseEntity.created(location).body(response);
     }
 
-    // Lista todas as contas cadastradas.
     @GetMapping
     public ResponseEntity<List<ContaResponse>> listar() {
         return ResponseEntity.ok(contaService.listar());
     }
 
-    // Busca uma conta pelo id.
     @GetMapping("/{id}")
     public ResponseEntity<ContaResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(contaService.buscarPorId(id));
     }
 
-    // Deposita um valor na conta.
     @PostMapping("/{id}/deposito")
     public ResponseEntity<ContaResponse> depositar(@PathVariable Long id, @Valid @RequestBody ValorRequest request) {
         return ResponseEntity.ok(contaService.depositar(id, request.valor()));
     }
 
-    // Saca um valor da conta.
     @PostMapping("/{id}/saque")
     public ResponseEntity<ContaResponse> sacar(@PathVariable Long id, @Valid @RequestBody ValorRequest request) {
         return ResponseEntity.ok(contaService.sacar(id, request.valor()));
