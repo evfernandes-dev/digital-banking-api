@@ -34,7 +34,6 @@ class ContaControllerTest {
     @MockitoBean
     private ContaService contaService;
 
-    // POST /contas deve devolver 201 com Location.
     @Test
     void deveCriarContaERetornar201ComLocation() throws Exception {
         when(contaService.criar(any()))
@@ -53,7 +52,6 @@ class ContaControllerTest {
                 .andExpect(jsonPath("$.saldo").value(0.00));
     }
 
-    // Titular vazio deve devolver 400.
     @Test
     void deveRetornar400QuandoTitularNaoForInformado() throws Exception {
         mockMvc.perform(post("/contas")
@@ -67,7 +65,6 @@ class ContaControllerTest {
         verifyNoInteractions(contaService);
     }
 
-    // GET /contas deve listar as contas.
     @Test
     void deveListarContas() throws Exception {
         when(contaService.listar()).thenReturn(List.of(
@@ -81,7 +78,6 @@ class ContaControllerTest {
                 .andExpect(jsonPath("$[1].titular").value("Bruno Souza"));
     }
 
-    // GET /contas/{id} deve devolver a conta.
     @Test
     void deveBuscarContaPorIdRetornando200() throws Exception {
         when(contaService.buscarPorId(1L))
@@ -94,7 +90,6 @@ class ContaControllerTest {
                 .andExpect(jsonPath("$.saldo").value(100.00));
     }
 
-    // Conta inexistente deve devolver 404.
     @Test
     void deveRetornar404QuandoContaNaoExistir() throws Exception {
         when(contaService.buscarPorId(99L))
@@ -106,7 +101,6 @@ class ContaControllerTest {
                 .andExpect(jsonPath("$.mensagem").value("Conta não encontrada: id 99"));
     }
 
-    // Depósito válido deve devolver 200 com o novo saldo.
     @Test
     void deveDepositarRetornando200() throws Exception {
         when(contaService.depositar(eq(1L), any(BigDecimal.class)))
@@ -121,7 +115,6 @@ class ContaControllerTest {
                 .andExpect(jsonPath("$.saldo").value(150.00));
     }
 
-    // Depósito com valor zero deve devolver 400.
     @Test
     void deveRetornar400AoDepositarValorNaoPositivo() throws Exception {
         mockMvc.perform(post("/contas/1/deposito")
@@ -135,7 +128,6 @@ class ContaControllerTest {
         verifyNoInteractions(contaService);
     }
 
-    // Saque sem saldo deve devolver 409.
     @Test
     void deveRetornar409AoSacarComSaldoInsuficiente() throws Exception {
         when(contaService.sacar(eq(1L), any(BigDecimal.class)))

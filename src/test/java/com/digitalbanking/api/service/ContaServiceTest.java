@@ -38,7 +38,6 @@ class ContaServiceTest {
         return conta;
     }
 
-    // Conta criada deve começar com saldo zero.
     @Test
     void deveCriarContaComSaldoZero() {
         when(contaRepository.save(any(Conta.class))).thenAnswer(invocation -> {
@@ -55,7 +54,6 @@ class ContaServiceTest {
         assertThat(response.saldo()).isEqualByComparingTo("0.00");
     }
 
-    // Listagem deve manter a ordem por id.
     @Test
     void deveListarContasOrdenadasPorId() {
         when(contaRepository.findAll(any(Sort.class)))
@@ -69,7 +67,6 @@ class ContaServiceTest {
         assertThat(contas.get(1).id()).isEqualTo(2L);
     }
 
-    // Busca por id deve devolver os dados da conta.
     @Test
     void deveBuscarContaPorId() {
         when(contaRepository.findById(1L)).thenReturn(Optional.of(contaComSaldo(1L, "00000001", "100.00")));
@@ -80,7 +77,6 @@ class ContaServiceTest {
         assertThat(response.saldo()).isEqualByComparingTo("100.00");
     }
 
-    // Conta inexistente deve gerar 404.
     @Test
     void deveLancarExcecaoQuandoContaNaoExistir() {
         when(contaRepository.findById(99L)).thenReturn(Optional.empty());
@@ -90,7 +86,6 @@ class ContaServiceTest {
                         ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
-    // Depósito deve somar o valor ao saldo.
     @Test
     void deveDepositarSomandoAoSaldo() {
         Conta conta = contaComSaldo(1L, "00000001", "100.00");
@@ -102,7 +97,6 @@ class ContaServiceTest {
         assertThat(response.saldo()).isEqualByComparingTo("150.00");
     }
 
-    // Saque deve subtrair o valor do saldo.
     @Test
     void deveSacarSubtraindoDoSaldo() {
         Conta conta = contaComSaldo(1L, "00000001", "100.00");
@@ -114,7 +108,6 @@ class ContaServiceTest {
         assertThat(response.saldo()).isEqualByComparingTo("60.00");
     }
 
-    // Saque acima do saldo deve ser recusado.
     @Test
     void deveRejeitarSaqueComSaldoInsuficiente() {
         Conta conta = contaComSaldo(1L, "00000001", "10.00");
