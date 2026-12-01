@@ -1,5 +1,7 @@
 # Digital Banking API
 
+[![CI](https://github.com/evfernandes-dev/digital-banking-api/actions/workflows/ci.yml/badge.svg)](https://github.com/evfernandes-dev/digital-banking-api/actions/workflows/ci.yml)
+
 API REST simples para estudo, com interface web básica em HTML, CSS e JavaScript puro.
 
 Permite criar contas, listar contas, consultar uma conta, depositar e sacar.
@@ -48,6 +50,30 @@ Pré-requisitos: JDK 25 e MySQL 8.
 4. Abra a interface em [http://localhost:8081](http://localhost:8081).
 
 A interface e a API rodam juntas no mesmo endereço.
+
+## Rodando com Docker
+
+Pré-requisitos: Docker e Docker Compose.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+No Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+A API fica em [http://localhost:8081](http://localhost:8081). O schema do MySQL é aplicado automaticamente no primeiro start. Para resetar o banco, rode `docker compose down -v`.
+
+O stack tem:
+
+- `mysql:8.4` com volume nomeado e o schema do projeto montado em `/docker-entrypoint-initdb.d`;
+- a aplicação Spring Boot buildada pelo `Dockerfile` multi-stage, rodando como usuário não-root;
+- credenciais vindas do `.env` (veja `.env.example`; nunca versione o `.env`).
 
 ## Endpoints
 
@@ -143,7 +169,6 @@ src/test/java/com/digitalbanking/api/
 
 - Sem autenticação ou autorização.
 - Sem paginação na listagem.
-- Sem Docker ou CI.
 
 ## Licença
 
