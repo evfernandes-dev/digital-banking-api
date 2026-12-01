@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
-// Corpo das operações de depósito e saque.
 public record ValorRequest(
 
         @NotNull(message = "O valor é obrigatório.")

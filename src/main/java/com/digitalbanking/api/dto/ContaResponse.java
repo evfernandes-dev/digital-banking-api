@@ -3,7 +3,6 @@ package com.digitalbanking.api.dto;
 import com.digitalbanking.api.entity.Conta;
 import java.math.BigDecimal;
 
-// Dados de uma conta devolvidos pela API.
 public record ContaResponse(
         Long id,
         String numero,
@@ -11,7 +10,6 @@ public record ContaResponse(
         BigDecimal saldo
 ) {
 
-    // Converte a entidade para o DTO de resposta.
     public static ContaResponse from(Conta conta) {
         return new ContaResponse(
                 conta.getId(),

@@ -3,7 +3,6 @@ package com.digitalbanking.api.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-// Dados de entrada para criar uma conta.
 public record ContaRequest(
 
         @NotBlank(message = "O nome do titular é obrigatório.")
