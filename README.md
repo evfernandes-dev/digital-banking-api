@@ -6,10 +6,6 @@ Simple REST API to create bank accounts, check balances, deposit and withdraw. A
 
 Java 25 · Spring Boot 4 · Spring Data JPA · MySQL 8 · JUnit 5 · Mockito
 
-## Endpoints
-
-`POST /contas`, `GET /contas`, `GET /contas/{id}`, `POST /contas/{id}/deposito`, `POST /contas/{id}/saque`
-
 ## Tests
 
 ```powershell
