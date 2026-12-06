@@ -26,3 +26,7 @@ Without Docker: create the database with `src/main/resources/db/schema.sql`, set
 ```bash
 ./mvnw test
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
