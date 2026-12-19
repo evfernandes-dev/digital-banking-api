@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,7 +33,7 @@ class ContaServiceTest {
 
     private Conta contaComSaldo(Long id, String numero, String saldo) {
         Conta conta = new Conta(numero, "Ana Silva");
-        conta.setId(id);
+        ReflectionTestUtils.setField(conta, "id", id);
         conta.setSaldo(new BigDecimal(saldo));
         return conta;
     }
@@ -41,7 +42,7 @@ class ContaServiceTest {
     void deveCriarContaComSaldoZero() {
         when(contaRepository.save(any(Conta.class))).thenAnswer(invocation -> {
             Conta conta = invocation.getArgument(0);
-            conta.setId(5L);
+            ReflectionTestUtils.setField(conta, "id", 5L);
             return conta;
         });
 

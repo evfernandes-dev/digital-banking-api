@@ -44,11 +44,6 @@ public class Conta {
         return id;
     }
 
-    // Usado nos testes para simular o id gerado pelo banco.
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public String getNumero() {
         return numero;
     }
