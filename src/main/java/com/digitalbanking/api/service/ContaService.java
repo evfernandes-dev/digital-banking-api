@@ -6,6 +6,7 @@ import com.digitalbanking.api.entity.Conta;
 import com.digitalbanking.api.repository.ContaRepository;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -63,15 +64,16 @@ public class ContaService {
     }
 
     private Conta buscarConta(Long id) {
-        return contaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Conta não encontrada: id " + id));
+        return buscarOuLancar(contaRepository.findById(id), id);
     }
 
     private Conta buscarComBloqueio(Long id) {
-        return contaRepository.findByIdComBloqueio(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Conta não encontrada: id " + id));
+        return buscarOuLancar(contaRepository.findByIdComBloqueio(id), id);
+    }
+
+    private Conta buscarOuLancar(Optional<Conta> encontrada, Long id) {
+        return encontrada.orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Conta não encontrada: id " + id));
     }
 
     private String gerarNumero() {
