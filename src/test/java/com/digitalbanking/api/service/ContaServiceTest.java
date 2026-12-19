@@ -18,9 +18,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
+import com.digitalbanking.api.exception.ContaNaoEncontradaException;
+import com.digitalbanking.api.exception.SaldoInsuficienteException;
 
 @ExtendWith(MockitoExtension.class)
 class ContaServiceTest {
@@ -82,8 +82,7 @@ class ContaServiceTest {
         when(contaRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> contaService.buscarPorId(99L))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOf(ContaNaoEncontradaException.class);
     }
 
     @Test
@@ -112,8 +111,7 @@ class ContaServiceTest {
         when(contaRepository.findByIdComBloqueio(1L)).thenReturn(Optional.of(conta));
 
         assertThatThrownBy(() -> contaService.sacar(1L, new BigDecimal("50.00")))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+                .isInstanceOf(SaldoInsuficienteException.class);
 
         assertThat(conta.getSaldo()).isEqualByComparingTo("10.00");
     }

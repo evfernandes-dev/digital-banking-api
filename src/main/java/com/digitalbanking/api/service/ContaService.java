@@ -3,16 +3,16 @@ package com.digitalbanking.api.service;
 import com.digitalbanking.api.dto.ContaRequest;
 import com.digitalbanking.api.dto.ContaResponse;
 import com.digitalbanking.api.entity.Conta;
+import com.digitalbanking.api.exception.ContaNaoEncontradaException;
+import com.digitalbanking.api.exception.SaldoInsuficienteException;
 import com.digitalbanking.api.repository.ContaRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ContaService {
@@ -55,7 +55,7 @@ public class ContaService {
         Conta conta = buscarComBloqueio(contaId);
 
         if (conta.getSaldo().compareTo(valor) < 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Saldo insuficiente para realizar o saque.");
+            throw new SaldoInsuficienteException("Saldo insuficiente para realizar o saque.");
         }
 
         conta.setSaldo(conta.getSaldo().subtract(valor));
@@ -71,8 +71,7 @@ public class ContaService {
     }
 
     private Conta buscarOuLancar(Optional<Conta> encontrada, Long id) {
-        return encontrada.orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Conta não encontrada: id " + id));
+        return encontrada.orElseThrow(() -> new ContaNaoEncontradaException(id));
     }
 
     private String gerarNumero() {

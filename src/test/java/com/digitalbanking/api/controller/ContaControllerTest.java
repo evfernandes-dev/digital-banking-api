@@ -18,11 +18,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
+import com.digitalbanking.api.exception.ContaNaoEncontradaException;
+import com.digitalbanking.api.exception.SaldoInsuficienteException;
 
 @WebMvcTest(ContaController.class)
 class ContaControllerTest {
@@ -92,7 +92,7 @@ class ContaControllerTest {
     @Test
     void deveRetornar404QuandoContaNaoExistir() throws Exception {
         when(contaService.buscarPorId(99L))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Conta não encontrada: id 99"));
+                .thenThrow(new ContaNaoEncontradaException(99L));
 
         mockMvc.perform(get("/contas/99"))
                 .andExpect(status().isNotFound())
@@ -130,7 +130,7 @@ class ContaControllerTest {
     @Test
     void deveRetornar409AoSacarComSaldoInsuficiente() throws Exception {
         when(contaService.sacar(eq(1L), any(BigDecimal.class)))
-                .thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Saldo insuficiente para realizar o saque."));
+                .thenThrow(new SaldoInsuficienteException("Saldo insuficiente para realizar o saque."));
 
         mockMvc.perform(post("/contas/1/saque")
                         .contentType(MediaType.APPLICATION_JSON)
