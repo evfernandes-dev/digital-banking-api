@@ -2,14 +2,20 @@ package com.digitalbanking.api.service;
 
 import com.digitalbanking.api.dto.ContaRequest;
 import com.digitalbanking.api.dto.ContaResponse;
+import com.digitalbanking.api.dto.MovimentacaoResponse;
+import com.digitalbanking.api.dto.PaginaResponse;
 import com.digitalbanking.api.entity.Conta;
+import com.digitalbanking.api.entity.Movimentacao;
+import com.digitalbanking.api.entity.TipoMovimentacao;
 import com.digitalbanking.api.exception.ContaNaoEncontradaException;
 import com.digitalbanking.api.exception.SaldoInsuficienteException;
 import com.digitalbanking.api.repository.ContaRepository;
+import com.digitalbanking.api.repository.MovimentacaoRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,11 +24,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContaService {
 
     private static final int LIMITE_NUMERO_CONTA = 100_000_000;
+    static final int TAMANHO_MAXIMO_PAGINA = 100;
 
     private final ContaRepository contaRepository;
+    private final MovimentacaoRepository movimentacaoRepository;
 
-    public ContaService(ContaRepository contaRepository) {
+    public ContaService(ContaRepository contaRepository, MovimentacaoRepository movimentacaoRepository) {
         this.contaRepository = contaRepository;
+        this.movimentacaoRepository = movimentacaoRepository;
     }
 
     @Transactional
@@ -47,6 +56,7 @@ public class ContaService {
     public ContaResponse depositar(Long contaId, BigDecimal valor) {
         Conta conta = buscarComBloqueio(contaId);
         conta.setSaldo(conta.getSaldo().add(valor));
+        registrar(conta, TipoMovimentacao.DEPOSITO, valor, null);
         return ContaResponse.from(conta);
     }
 
@@ -59,15 +69,30 @@ public class ContaService {
         }
 
         conta.setSaldo(conta.getSaldo().subtract(valor));
+        registrar(conta, TipoMovimentacao.SAQUE, valor, null);
         return ContaResponse.from(conta);
+    }
+
+    @Transactional(readOnly = true)
+    public PaginaResponse<MovimentacaoResponse> extrato(Long contaId, int pagina, int tamanho) {
+        buscarConta(contaId);
+        int paginaSegura = Math.max(0, pagina);
+        int tamanhoSeguro = Math.clamp(tamanho, 1, TAMANHO_MAXIMO_PAGINA);
+        var page = movimentacaoRepository.findByContaIdOrderByCriadaEmDescIdDesc(
+                contaId, PageRequest.of(paginaSegura, tamanhoSeguro));
+        return PaginaResponse.de(page, MovimentacaoResponse::from);
+    }
+
+    void registrar(Conta conta, TipoMovimentacao tipo, BigDecimal valor, Long contraparteId) {
+        movimentacaoRepository.save(new Movimentacao(conta, tipo, valor, contraparteId));
+    }
+
+    Conta buscarComBloqueio(Long id) {
+        return buscarOuLancar(contaRepository.findByIdComBloqueio(id), id);
     }
 
     private Conta buscarConta(Long id) {
         return buscarOuLancar(contaRepository.findById(id), id);
-    }
-
-    private Conta buscarComBloqueio(Long id) {
-        return buscarOuLancar(contaRepository.findByIdComBloqueio(id), id);
     }
 
     private Conta buscarOuLancar(Optional<Conta> encontrada, Long id) {

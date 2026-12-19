@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.digitalbanking.api.dto.ContaResponse;
+import com.digitalbanking.api.exception.ContaNaoEncontradaException;
+import com.digitalbanking.api.exception.SaldoInsuficienteException;
 import com.digitalbanking.api.service.ContaService;
 import java.math.BigDecimal;
 import java.util.List;
@@ -21,8 +23,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import com.digitalbanking.api.exception.ContaNaoEncontradaException;
-import com.digitalbanking.api.exception.SaldoInsuficienteException;
 
 @WebMvcTest(ContaController.class)
 class ContaControllerTest {
