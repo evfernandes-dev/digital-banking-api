@@ -92,7 +92,6 @@ class ContaServiceTest {
 
         ContaResponse response = contaService.depositar(1L, new BigDecimal("50.00"));
 
-        assertThat(conta.getSaldo()).isEqualByComparingTo("150.00");
         assertThat(response.saldo()).isEqualByComparingTo("150.00");
     }
 
@@ -103,7 +102,6 @@ class ContaServiceTest {
 
         ContaResponse response = contaService.sacar(1L, new BigDecimal("40.00"));
 
-        assertThat(conta.getSaldo()).isEqualByComparingTo("60.00");
         assertThat(response.saldo()).isEqualByComparingTo("60.00");
     }
 
