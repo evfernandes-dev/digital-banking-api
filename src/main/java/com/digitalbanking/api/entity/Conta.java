@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
 
-// Entidade que representa uma conta bancária.
 @Entity
 @Table(
         name = "contas",

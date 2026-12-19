@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
-// Trata os erros de negócio e de validação da API.
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

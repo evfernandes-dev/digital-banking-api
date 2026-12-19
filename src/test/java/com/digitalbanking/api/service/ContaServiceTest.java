@@ -21,7 +21,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-// Testes unitários das regras do ContaService.
 @ExtendWith(MockitoExtension.class)
 class ContaServiceTest {
 

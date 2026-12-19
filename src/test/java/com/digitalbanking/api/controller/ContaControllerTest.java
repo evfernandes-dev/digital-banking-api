@@ -24,7 +24,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
-// Testes da camada HTTP do ContaController.
 @WebMvcTest(ContaController.class)
 class ContaControllerTest {
 

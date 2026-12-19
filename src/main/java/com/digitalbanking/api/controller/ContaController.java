@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-// Controller REST dos endpoints de contas.
 @RestController
 @RequestMapping("/contas")
 public class ContaController {

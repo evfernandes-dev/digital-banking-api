@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-// Repositório JPA da entidade Conta.
 public interface ContaRepository extends JpaRepository<Conta, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
