@@ -6,9 +6,11 @@ import com.digitalbanking.api.exception.OperacaoInvalidaException;
 import com.digitalbanking.api.exception.SaldoInsuficienteException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Traduz exceções de domínio em respostas HTTP. O service não conhece HTTP:
@@ -37,6 +39,17 @@ public class GlobalExceptionHandler {
         var erro = ex.getBindingResult().getFieldError();
         String mensagem = erro != null ? erro.getDefaultMessage() : "Dados de entrada inválidos.";
         return erro(HttpStatus.BAD_REQUEST, mensagem);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErroResponse> tratarJsonInvalido(HttpMessageNotReadableException ex) {
+        return erro(HttpStatus.BAD_REQUEST, "Corpo da requisição ausente ou inválido.");
+    }
+
+    // Texto onde a URL pede número, como /contas/abc ou ?pagina=x.
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroResponse> tratarTipoInvalido(MethodArgumentTypeMismatchException ex) {
+        return erro(HttpStatus.BAD_REQUEST, "Valor inválido em '" + ex.getName() + "': " + ex.getValue());
     }
 
     private ResponseEntity<ErroResponse> erro(HttpStatus status, String mensagem) {

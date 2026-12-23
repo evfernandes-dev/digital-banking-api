@@ -101,6 +101,24 @@ class ContaControllerTest {
     }
 
     @Test
+    void deveRetornar400NoFormatoPadraoQuandoJsonForInvalido() throws Exception {
+        mockMvc.perform(post("/contas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"titular\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").value("Corpo da requisição ausente ou inválido."));
+    }
+
+    @Test
+    void deveRetornar400NoFormatoPadraoQuandoIdNaoForNumero() throws Exception {
+        mockMvc.perform(get("/contas/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.mensagem").value("Valor inválido em 'id': abc"));
+    }
+
+    @Test
     void deveDepositarRetornando200() throws Exception {
         when(contaService.depositar(eq(1L), any(BigDecimal.class)))
                 .thenReturn(new ContaResponse(1L, "00000001", "Ana Silva", new BigDecimal("150.00")));

@@ -44,7 +44,7 @@ Errors return `{"status": ..., "mensagem": "..."}`:
 
 | Status | When |
 |---|---|
-| `400` | Invalid body (missing field, value ≤ 0, more than two decimals) |
+| `400` | Invalid body (malformed JSON, missing field, value ≤ 0, more than two decimals) or a non-numeric id |
 | `404` | Account not found |
 | `409` | Insufficient balance |
 | `422` | Transfer to the same account |
