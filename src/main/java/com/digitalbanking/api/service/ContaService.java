@@ -101,8 +101,13 @@ public class ContaService {
         return encontrada.orElseThrow(() -> new ContaNaoEncontradaException(id));
     }
 
+    // Sorteia de novo se o número já existe; a constraint única do banco continua valendo.
     private String gerarNumero() {
-        return String.format("%08d", ThreadLocalRandom.current().nextInt(LIMITE_NUMERO_CONTA));
+        String numero;
+        do {
+            numero = String.format("%08d", ThreadLocalRandom.current().nextInt(LIMITE_NUMERO_CONTA));
+        } while (contaRepository.existsByNumero(numero));
+        return numero;
     }
 
 }
