@@ -41,16 +41,25 @@ function esconderMensagem() {
   mensagem.className = 'mensagem escondido'
 }
 
-// Busca as contas na API.
+// Busca todas as contas. A API devolve no máximo 100 por página.
 async function carregarContas() {
   try {
-    const resposta = await fetch(API)
+    const todas = []
+    let totalPaginas = 1
 
-    if (!resposta.ok) {
-      throw new Error('Não foi possível carregar as contas.')
+    for (let pagina = 0; pagina < totalPaginas; pagina++) {
+      const resposta = await fetch(API + '?tamanho=100&pagina=' + pagina)
+
+      if (!resposta.ok) {
+        throw new Error('Não foi possível carregar as contas.')
+      }
+
+      const dados = await resposta.json()
+      todas.push(...dados.itens)
+      totalPaginas = dados.totalPaginas
     }
 
-    contas = await resposta.json()
+    contas = todas
     mostrarContas()
   } catch (erro) {
     aviso.textContent = erro.message

@@ -12,7 +12,6 @@ import com.digitalbanking.api.exception.SaldoInsuficienteException;
 import com.digitalbanking.api.repository.ContaRepository;
 import com.digitalbanking.api.repository.MovimentacaoRepository;
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.data.domain.PageRequest;
@@ -41,10 +40,9 @@ public class ContaService {
     }
 
     @Transactional(readOnly = true)
-    public List<ContaResponse> listar() {
-        return contaRepository.findAll(Sort.by("id")).stream()
-                .map(ContaResponse::from)
-                .toList();
+    public PaginaResponse<ContaResponse> listar(int pagina, int tamanho) {
+        var page = contaRepository.findAll(limitar(pagina, tamanho).withSort(Sort.by("id")));
+        return PaginaResponse.de(page, ContaResponse::from);
     }
 
     @Transactional(readOnly = true)
@@ -76,11 +74,15 @@ public class ContaService {
     @Transactional(readOnly = true)
     public PaginaResponse<MovimentacaoResponse> extrato(Long contaId, int pagina, int tamanho) {
         buscarConta(contaId);
-        int paginaSegura = Math.max(0, pagina);
-        int tamanhoSeguro = Math.clamp(tamanho, 1, TAMANHO_MAXIMO_PAGINA);
-        var page = movimentacaoRepository.findByContaIdOrderByCriadaEmDescIdDesc(
-                contaId, PageRequest.of(paginaSegura, tamanhoSeguro));
+        var page = movimentacaoRepository.findByContaIdOrderByCriadaEmDescIdDesc(contaId, limitar(pagina, tamanho));
         return PaginaResponse.de(page, MovimentacaoResponse::from);
+    }
+
+    // O teto da página evita que o deslocamento passe do maior int, o que virava erro 500.
+    private PageRequest limitar(int pagina, int tamanho) {
+        return PageRequest.of(
+                Math.clamp(pagina, 0, Integer.MAX_VALUE / TAMANHO_MAXIMO_PAGINA),
+                Math.clamp(tamanho, 1, TAMANHO_MAXIMO_PAGINA));
     }
 
     void registrar(Conta conta, TipoMovimentacao tipo, BigDecimal valor, Long contraparteId) {

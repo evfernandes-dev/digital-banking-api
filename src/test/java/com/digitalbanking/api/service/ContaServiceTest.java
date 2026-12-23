@@ -30,6 +30,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -70,16 +71,26 @@ class ContaServiceTest {
     }
 
     @Test
-    void deveListarContasOrdenadasPorId() {
-        when(contaRepository.findAll(any(Sort.class)))
-                .thenReturn(List.of(contaComSaldo(1L, "00000001", "10.00"),
-                        contaComSaldo(2L, "00000002", "20.00")));
+    void deveListarContasPaginadasOrdenadasPorId() {
+        when(contaRepository.findAll(PageRequest.of(1, 2, Sort.by("id")))).thenAnswer(inv -> new PageImpl<>(
+                List.of(contaComSaldo(3L, "00000003", "10.00")), inv.getArgument(0), 3));
 
-        List<ContaResponse> contas = contaService.listar();
+        PaginaResponse<ContaResponse> pagina = contaService.listar(1, 2);
 
-        assertThat(contas).hasSize(2);
-        assertThat(contas.get(0).id()).isEqualTo(1L);
-        assertThat(contas.get(1).id()).isEqualTo(2L);
+        assertThat(pagina.itens()).extracting(ContaResponse::id).containsExactly(3L);
+        assertThat(pagina.totalItens()).isEqualTo(3);
+        assertThat(pagina.totalPaginas()).isEqualTo(2);
+    }
+
+    @Test
+    void deveLimitarPaginaETamanhoDaListaDeContas() {
+        when(contaRepository.findAll(any(Pageable.class)))
+                .thenAnswer(inv -> new PageImpl<Conta>(List.of(), inv.getArgument(0), 0));
+
+        assertThat(contaService.listar(-1, 5000).tamanho()).isEqualTo(ContaService.TAMANHO_MAXIMO_PAGINA);
+
+        PaginaResponse<ContaResponse> ultima = contaService.listar(Integer.MAX_VALUE, 5000);
+        assertThat((long) ultima.pagina() * ultima.tamanho()).isLessThanOrEqualTo(Integer.MAX_VALUE);
     }
 
     @Test

@@ -8,7 +8,6 @@ import com.digitalbanking.api.dto.ValorRequest;
 import com.digitalbanking.api.service.ContaService;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -40,8 +39,10 @@ public class ContaController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ContaResponse>> listar() {
-        return ResponseEntity.ok(contaService.listar());
+    public ResponseEntity<PaginaResponse<ContaResponse>> listar(
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "20") int tamanho) {
+        return ResponseEntity.ok(contaService.listar(pagina, tamanho));
     }
 
     @GetMapping("/{id}")

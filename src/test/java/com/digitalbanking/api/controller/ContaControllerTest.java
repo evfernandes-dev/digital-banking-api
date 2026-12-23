@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.digitalbanking.api.dto.ContaResponse;
+import com.digitalbanking.api.dto.PaginaResponse;
 import com.digitalbanking.api.exception.ContaNaoEncontradaException;
 import com.digitalbanking.api.exception.SaldoInsuficienteException;
 import com.digitalbanking.api.service.ContaService;
@@ -66,15 +67,16 @@ class ContaControllerTest {
 
     @Test
     void deveListarContas() throws Exception {
-        when(contaService.listar()).thenReturn(List.of(
+        when(contaService.listar(0, 20)).thenReturn(new PaginaResponse<>(List.of(
                 new ContaResponse(1L, "00000001", "Ana Silva", new BigDecimal("100.00")),
-                new ContaResponse(2L, "00000002", "Bruno Souza", new BigDecimal("50.00"))));
+                new ContaResponse(2L, "00000002", "Bruno Souza", new BigDecimal("50.00"))), 0, 20, 2, 1));
 
         mockMvc.perform(get("/contas"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].titular").value("Ana Silva"))
-                .andExpect(jsonPath("$[1].titular").value("Bruno Souza"));
+                .andExpect(jsonPath("$.itens.length()").value(2))
+                .andExpect(jsonPath("$.itens[0].titular").value("Ana Silva"))
+                .andExpect(jsonPath("$.itens[1].titular").value("Bruno Souza"))
+                .andExpect(jsonPath("$.totalPaginas").value(1));
     }
 
     @Test

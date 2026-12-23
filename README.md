@@ -33,7 +33,7 @@ Without Docker: start a MySQL 8 server, set `DB_USERNAME` and `DB_PASSWORD`, and
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/contas` | Open an account (`{"titular": "Ana"}`) |
-| `GET` | `/contas` | List accounts |
+| `GET` | `/contas?pagina=0&tamanho=20` | List accounts by id, page size up to 100 |
 | `GET` | `/contas/{id}` | Get one account |
 | `POST` | `/contas/{id}/deposito` | Deposit (`{"valor": 50.00}`) |
 | `POST` | `/contas/{id}/saque` | Withdraw (`{"valor": 20.00}`) |
