@@ -4,6 +4,8 @@
 
 REST API for bank accounts: open an account, deposit, withdraw, transfer between accounts and read a paginated statement. Spring Boot also serves a small web page.
 
+> Study project. There is no authentication: anyone who reaches the port can read and move money in every account. Run it only on your machine.
+
 ## Stack
 
 `Java 25` · `Spring Boot 4` · `Spring Data JPA` · `MySQL 8.4` · `Flyway` · `JUnit 5` · `Mockito` · `Testcontainers` · `Docker`
